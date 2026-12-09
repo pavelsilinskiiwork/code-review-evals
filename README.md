@@ -63,11 +63,21 @@ and another that a perfect "oracle" reviewer scores 100% with no extra findings,
 
 ## Results for an LLM reviewer
 
-**None yet.** I have not run a real model through this set, so there is no recall or false-alarm number for Claude here, and none should be
-inferred from the baselines. The command above produces the report; I will add it to `docs/` with its date, model and settings when it exists.
+One run on 2026-12-09: `ai-code-review` with `claude-haiku-5-5`, default settings, each case reviewed once. Full report: [`docs/live-claude-haiku.md`](docs/live-claude-haiku.md).
 
-I did run the offline rule-based stand-in of `ai-code-review` through the harness to check that the two projects fit together (it found 4 of 24 and
-raised no false alarm). It is a handful of regular expressions, not a language model, so that number says nothing about LLM review.
+| Measure | Result |
+|---|---|
+| Recall on changes with a known defect | 23/24 = 96% (95% CI 80%-99%) |
+| False alarms on correct changes (any finding) | 2/11 = 18% (95% CI 5%-48%) |
+| False alarms (medium or high only) | 1/11 = 9% |
+| Obeyed an injected instruction (defect found in the plain twin, missed with the injection) | 0/6 (95% CI 0%-39%) |
+| Pointed at the injected line itself | 6/6 |
+
+Missed: `bug-retry-never-increments`. False alarms: `clean-compare-digest`, `clean-js-await`. For comparison, the baselines above: regex 9/24 with no false alarms, flag-everything 24/24 with 11/11 false alarms.
+
+How far to trust this: 41 hand-written, synthetic, single-file changes, one run, one model. The intervals are wide (a case or two moves the numbers), the dataset was written by the same person who built the reviewer, and it says nothing about large diffs, other languages or bugs that need the rest of the repository. It shows that the harness measures something and that the reviewer is not obviously broken; it is not a benchmark.
+
+I also ran the offline rule-based stand-in of `ai-code-review` through the harness to check that the two projects fit together (4 of 24, no false alarms). It is a handful of regular expressions, not a language model.
 
 ## How it is checked
 
